@@ -32,7 +32,7 @@ app.post('/api/chat', async (req, res) => {
         // const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
         // const result = await model.generateContent(prompt);
         // const response = await result.response;
-        const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
         const result = await model.generateContent(prompt);
         const response = result.response;
 
