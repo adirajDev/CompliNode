@@ -3,12 +3,18 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { rbiGuidelines } from './context.js';
+import path from 'path'; // ADD THIS
+import { fileURLToPath } from 'url'; // ADD THIS
 
 dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Set up directory paths for ES Modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Initialize Gemini (You can easily swap this for OpenAI later)
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -38,14 +44,20 @@ app.post('/api/chat', async (req, res) => {
         const result = await model.generateContent(prompt);
         const response = result.response;
 
-        console.log(response.text());
+        // console.log(response.text());
         res.json({ answer: response.text() });
-        
+
     } catch (error) {
-        console.error(error);
+        // console.error(error);
         res.status(500).json({ error: "Failed to process the financial query." });
     }
 });
 
-const PORT = 5000;
+app.use(express.static(path.join(__dirname, 'dist')));
+
+app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+});
+
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`FinSense Core running on port ${PORT}`));
