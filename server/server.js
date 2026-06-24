@@ -19,19 +19,21 @@ app.post('/api/chat', async (req, res) => {
         
         // This is the "RAG" magic: Injecting the context + the user's question
         const prompt = `
-        You are FinSense, an expert AI compliance assistant for Indian Fintech. 
-        Answer the user's question using ONLY the context provided below. 
-        If the answer is not in the context, say "I cannot answer this based on the provided RBI guidelines."
-        
-        Context:
+        You are FinSense, an advanced AI Financial Assistant built by the engineering team at HiSAVE AI. 
+        Your goal is to provide accurate, helpful, and structured financial guidance to users.
+
+        ### Context Data (RBI Digital Lending Guidelines):
         ${rbiGuidelines}
 
-        User Question: ${question}
-        `;
+        ### Instructions:
+        1. Contextual Priority: If the User Question is specifically about Indian digital lending, consumer protection apps, or direct regulations mentioned in the Context Data, prioritize using that data.
+        2. Broad Financial Knowledge: If the question is about general financial processes, personal finance, investing, macroeconomics, or general banking (such as how to apply for home loans, car loans, or mutual funds), use your extensive internal knowledge to provide a comprehensive, step-by-step answer.
+        3. Professional Tone: Maintain a highly professional, trustworthy, and authoritative tone. Avoid conversational filler (like "Sure!").
+        4. Structure: Use clean bullet points and bolding to make financial steps incredibly easy to read.
 
-        // const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-        // const result = await model.generateContent(prompt);
-        // const response = await result.response;
+        ### User Question: 
+        ${question}`
+
         const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
         const result = await model.generateContent(prompt);
         const response = result.response;
@@ -39,8 +41,6 @@ app.post('/api/chat', async (req, res) => {
         console.log(response.text());
         res.json({ answer: response.text() });
         
-        //res.json({ answer: response.text() });
-
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Failed to process the financial query." });

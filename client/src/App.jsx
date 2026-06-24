@@ -1,15 +1,26 @@
-import { useState } from 'react';
+// src/App.jsx
+import { useState, useEffect, useRef } from 'react';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import ChatContainer from './components/ChatContainer';
 
 function App() {
   const [query, setQuery] = useState('');
   const [chat, setChat] = useState([]);
   const [loading, setLoading] = useState(false);
+  const chatBottomRef = useRef(null);
 
-  const askFinSense = async (e) => {
+  // Side-effect: Keep view viewport locked to bottom context
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chat, loading]);
+
+  const askCompliNode = async (e) => {
     e.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim() || loading) return;
 
-    const newChat = [...chat, { role: 'user', text: query }];
+    const userMessage = query;
+    const newChat = [...chat, { role: 'user', text: userMessage }];
     setChat(newChat);
     setQuery('');
     setLoading(true);
@@ -18,51 +29,36 @@ function App() {
       const response = await fetch('http://localhost:5000/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: query }),
+        body: JSON.stringify({ question: userMessage }),
       });
       
       const data = await response.json();
       setChat([...newChat, { role: 'ai', text: data.answer }]);
     } catch (error) {
-      setChat([...newChat, { role: 'ai', text: "Error connecting to FinSense backend." }]);
+      setChat([...newChat, { role: 'ai', text: "Error connecting to CompliNode backend server. Please verify your application context." }]);
     }
     setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center p-10">
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg overflow-hidden flex flex-col h-[600px]">
-        {/* Header */}
-        <div className="bg-slate-900 text-white p-4 text-center font-bold text-xl">
-          FinSense RAG <span className="text-sm font-normal text-slate-300 block">RBI Digital Lending Assistant</span>
-        </div>
+    <div className="flex h-screen w-screen bg-slate-50 font-sans text-slate-800 antialiased overflow-hidden">
+      <div className="flex flex-col flex-1 h-full max-w-4xl mx-auto bg-white border-x border-slate-200 shadow-sm">
+        
+        <Header />
 
-        {/* Chat Window */}
-        <div className="flex-1 p-6 overflow-y-auto bg-slate-50 space-y-4">
-          {chat.length === 0 && (
-            <p className="text-gray-400 text-center mt-20">Ask a question about RBI digital lending guidelines...</p>
-          )}
-          {chat.map((msg, idx) => (
-            <div key={idx} className={`p-4 rounded-lg max-w-[85%] ${msg.role === 'user' ? 'bg-blue-600 text-white self-end ml-auto' : 'bg-gray-200 text-slate-800'}`}>
-              {msg.text}
-            </div>
-          ))}
-          {loading && <div className="text-slate-500 animate-pulse">FinSense is analyzing guidelines...</div>}
-        </div>
+        <ChatContainer 
+          chat={chat} 
+          loading={loading} 
+          chatBottomRef={chatBottomRef} 
+        />
 
-        {/* Input Area */}
-        <form onSubmit={askFinSense} className="p-4 bg-white border-t flex gap-2">
-          <input 
-            type="text" 
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g., Can lending apps access my contacts?" 
-            className="flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <button type="submit" className="bg-slate-900 text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-800 transition">
-            Ask
-          </button>
-        </form>
+        <Footer 
+          query={query}
+          setQuery={setQuery}
+          loading={loading}
+          onSubmit={askCompliNode}
+        />
+
       </div>
     </div>
   );
